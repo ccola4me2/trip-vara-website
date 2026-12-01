@@ -1144,6 +1144,15 @@ async function main() {
     }
   }
 
+  // Hot is a lead sailing within three months, read from a quote's departure or a form's sailing date. A lead with no date is never hot.
+  {
+    const board = await call(advisor, 'GET', '/api/leads');
+    const everyLead = (board.data?.stages || []).flatMap((x) => x.leads || []);
+    check(board.data?.hotMonths === 3 && Number.isInteger(board.data?.hot)
+      && everyLead.every((l) => !l.hot || /^\d{4}-\d{2}-\d{2}$/.test(l.sailsOn || '')),
+    'the board counts the hot leads, and only somebody with a sailing date can be hot', JSON.stringify([board.data?.hot, board.data?.hotMonths]));
+  }
+
   const dueLead = await call(advisor, 'POST', '/api/leads', {
     name: `Due Lead ${stamp}`, email: `duelead-${stamp}@test.dev`,
     stage: 'in_conversation', nextStep: 'Ring about the Alaska cabins',
