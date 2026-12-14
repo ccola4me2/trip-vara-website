@@ -1065,7 +1065,9 @@ function drawDetail() {
     row(text('supplier', 'Vendor', b.supplier),
         text('productName', 'Ship, hotel or product', b.product_name)),
     row(text('confirmationNumber', 'Confirmation number', b.confirmation_number),
-        select('insuranceStatus', 'Insurance', o.insuranceStatuses, b.insurance_status || 'unknown')),
+        select('insuranceStatus', 'Insurance', o.insuranceStatuses,
+          // Insurance money on the reservation or its confirmation means it was bought, whatever was never typed in here.
+          (!b.insurance_status || b.insurance_status === 'unknown') && d.insurance && d.insurance.bought ? 'purchased' : (b.insurance_status || 'unknown'))),
     // A group the agency does not run itself, such as a TLN group.
     row(text('groupLabel', 'Group name', b.group_label),
         text('groupNumber', 'Group number', b.group_number)),
