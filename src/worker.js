@@ -344,6 +344,7 @@ import {
   handleUpdateBookTrip,
   handleDeleteBookTrip,
   handleGetBookTrip,
+  handleGetMarketing,
 } from './ledger.js';
 import {
   handleExport, handleExportSummary, handleRunBackup, backupAgencies,
@@ -1417,6 +1418,7 @@ async function routeApi(request, env, path, method) {
   if (bookReceiptUploadMatch && method === 'POST') return handleAddBookReceipt(request, env, bookReceiptUploadMatch[1]);
   if (bookReceiptMatch && method === 'GET') return handleGetBookReceipt(request, env, bookReceiptMatch[1]);
   if (bookReceiptMatch && method === 'DELETE') return handleDeleteBookReceipt(request, env, bookReceiptMatch[1]);
+  if (path === '/api/books/marketing' && method === 'GET') return handleGetMarketing(request, env);
   if (path === '/api/books/trips' && method === 'POST') return handleAddBookTrip(request, env);
   if (bookTripMatch && method === 'GET') return handleGetBookTrip(request, env, bookTripMatch[1]);
   if (bookTripMatch && method === 'PUT') return handleUpdateBookTrip(request, env, bookTripMatch[1]);
