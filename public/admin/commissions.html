@@ -204,7 +204,7 @@ let view = 'scheduled';
 let year = String(new Date().getFullYear());
 let openCheck = null;
 let bucket = '';
-let methods = [{ key: 'check', label: 'Check' }, { key: 'ach', label: 'Bank transfer' },
+let methods = [{ key: 'check', label: 'Check' }, { key: 'ach', label: 'ACH' }, { key: 'vendor_ach', label: 'Vendor ACH' },
   { key: 'cash', label: 'Cash' }, { key: 'other', label: 'Something else' }];
 
 const short = (iso) => (iso ? dateFmt(iso).replace(/,? \d{4}$/, '') : '');
