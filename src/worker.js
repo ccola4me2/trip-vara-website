@@ -20,9 +20,18 @@ import {
   handleReset,
   handleChangePassword,
   handleUpdateProfile,
+  handleMfaVerify,
+  handleMfaEmail,
+  handleMfaEnrolStart,
+  handleMfaEnrolConfirm,
   getCurrentUser,
   isAdmin,
-} from './auth.js'; import {
+} from './auth.js';
+import {
+  handleMfaStatus, handleMfaSetupStart, handleMfaSetupConfirm, handleMfaBackupCodes,
+  handleMfaDisable, handleMfaSkip, handleMfaForgetDevice,
+} from './mfaapi.js';
+import {
   handleListOpportunities,
 } from './pipeline.js';
 import {
@@ -443,7 +452,7 @@ import { handleConfirmationUpdate } from './confirmupdate.js';
 import { handleListReviews, handleAskReview } from './reviews.js';
 import {
   handleListAdvisors,
-  handleSetAdvisorStatus, handleStartActing, handleStopActing, handleListSupport, handleDeleteSupport,
+  handleSetAdvisorStatus, handleResetAdvisorMfa, handleStartActing, handleStopActing, handleListSupport, handleDeleteSupport,
   handleSetAdvisorSplit,
   handleUpdateAdvisor,
   handleSetBookingSplit,
@@ -810,7 +819,7 @@ async function routeApi(request, env, path, method) {
   const scheduleMatch = path.match(/^\/api\/bookings\/([^/]+)\/schedule$/);
   const bookingStatusMatch = path.match(/^\/api\/bookings\/([^/]+)\/status$/);
   const cancelReasonMatch = path.match(/^\/api\/bookings\/([^/]+)\/cancel-reason$/);
-  const advisorMatch = path.match(/^\/api\/admin\/advisors\/([^/]+)\/(status|split)$/);
+  const advisorMatch = path.match(/^\/api\/admin\/advisors\/([^/]+)\/(status|split|mfa-reset)$/);
   const advisorOneMatch = path.match(/^\/api\/admin\/advisors\/([^/]+)$/);
   const bookingSplitMatch = path.match(/^\/api\/admin\/bookings\/([^/]+)\/split$/);
   const bookingAdvisorMatch = path.match(/^\/api\/admin\/bookings\/([^/]+)\/advisor$/);
@@ -904,6 +913,20 @@ async function routeApi(request, env, path, method) {
   // that advisor's own book here. Creates, never changes, and never twice.
   if (path === '/api/peer/mas-reservation' && method === 'POST') return handlePeerMasReservation(request, env);
   if (path === '/api/auth/login' && method === 'POST') return handleLogin(request, env);
+  // Two-step sign-in. The first four come before any session exists, so they
+  // are public and answer only to a challenge a right password has just made.
+  if (path === '/api/auth/mfa/verify' && method === 'POST') return handleMfaVerify(request, env);
+  if (path === '/api/auth/mfa/email' && method === 'POST') return handleMfaEmail(request, env);
+  if (path === '/api/auth/mfa/enrol/start' && method === 'POST') return handleMfaEnrolStart(request, env);
+  if (path === '/api/auth/mfa/enrol/confirm' && method === 'POST') return handleMfaEnrolConfirm(request, env);
+  if (path === '/api/mfa' && method === 'GET') return handleMfaStatus(request, env);
+  if (path === '/api/mfa/setup/start' && method === 'POST') return handleMfaSetupStart(request, env);
+  if (path === '/api/mfa/setup/confirm' && method === 'POST') return handleMfaSetupConfirm(request, env);
+  if (path === '/api/mfa/backup-codes' && method === 'POST') return handleMfaBackupCodes(request, env);
+  if (path === '/api/mfa/disable' && method === 'POST') return handleMfaDisable(request, env);
+  if (path === '/api/mfa/skip' && method === 'POST') return handleMfaSkip(request, env);
+  const mfaDeviceMatch = path.match(/^\/api\/mfa\/devices\/([^/]+)$/);
+  if (mfaDeviceMatch && method === 'DELETE') return handleMfaForgetDevice(request, env, decodeURIComponent(mfaDeviceMatch[1]));
   if (path === '/api/auth/logout' && method === 'POST') return handleLogout(request, env);
   if (path === '/api/auth/me' && method === 'GET') return handleMe(request, env);
   if (path === '/api/auth/forgot' && method === 'POST') return handleForgot(request, env);
@@ -1517,6 +1540,9 @@ async function routeApi(request, env, path, method) {
     const id = decodeURIComponent(advisorMatch[1]);
     if (advisorMatch[2] === 'status') return handleSetAdvisorStatus(request, env, id);
     if (advisorMatch[2] === 'split') return handleSetAdvisorSplit(request, env, id);
+  }
+  if (advisorMatch && advisorMatch[2] === 'mfa-reset' && method === 'POST') {
+    return handleResetAdvisorMfa(request, env, decodeURIComponent(advisorMatch[1]));
   }
 
   return notFound('No such endpoint.');
