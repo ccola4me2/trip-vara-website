@@ -52,14 +52,14 @@ bucket_name = "trip-vara-docs"
 # Email Routing takes over the MX of whatever it is enabled on. Nothing about
 # the agency's real mail is touched by pointing a subdomain here.
 #
-# Commented out on purpose until the DNS and the Email Routing rule exist. The
-# Settings card reads this: absent, it says forwarding is not set up, which is
-# true. Present with nothing behind it, it would hand advisors an address that
-# silently swallows everything they forward to it.
+# Removing this line turns forwarding off and every page that offers an address says it is not
+# set up, which is the right failure: present with nothing behind it, it would hand advisors an
+# address that silently swallows everything they forward to it.
 #
-# Uncomment when: cal.tripvaratravel.com has an MX pointing at Cloudflare Email Routing, and a rule
-# there sends that address to this Worker.
-# INVITE_DOMAIN = "cal.tripvaratravel.com"
+# Set up 2026-12-15: inbox.tripvaratravel.com is added as a subdomain in Email Routing (its MX
+# points at Cloudflare), and the zone's catch-all rule sends to this Worker. The root domain has
+# no Email Routing records, so nothing about the agency's ordinary mail is touched.
+INVITE_DOMAIN = "inbox.tripvaratravel.com"
 APP_URL = "https://tripvaratravel.com"
 # The shared domain group pages are shared on. It is attached to the CTT Worker, which hands a
 # name that is not its own to this portal through its PEER binding; this portal answers for the
