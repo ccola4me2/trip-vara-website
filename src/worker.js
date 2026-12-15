@@ -322,6 +322,15 @@ import {
   handleSaveGoals,
 } from './goals.js';
 import {
+  handleGetBooks,
+  handleAddExpense,
+  handleUpdateExpense,
+  handleDeleteExpense,
+  handleAddIncome,
+  handleUpdateIncome,
+  handleDeleteIncome,
+} from './ledger.js';
+import {
   handleExport, handleExportSummary, handleRunBackup, backupAgencies,
 } from './exportdata.js';
 import { renderRegisterPage, handleRegister } from './grouppage.js';
@@ -527,6 +536,7 @@ const PAGE_FILES = {
   '/app/specials': '/app/specials.html',
   '/app/special': '/app/special.html',
   '/app/goals': '/app/goals.html',
+  '/app/books': '/app/books.html',
   '/app/commissions': '/app/commissions.html',
   '/app/reservations': '/app/reservations.html',
   '/app/reservation': '/app/reservation.html',
@@ -818,6 +828,8 @@ async function routeApi(request, env, path, method) {
   const payRemindMatch = path.match(/^\/api\/payments\/([^/]+)\/remind$/);
   const scheduleMatch = path.match(/^\/api\/bookings\/([^/]+)\/schedule$/);
   const bookingStatusMatch = path.match(/^\/api\/bookings\/([^/]+)\/status$/);
+  const expenseMatch = path.match(/^\/api\/books\/expenses\/([^/]+)$/);
+  const incomeMatch = path.match(/^\/api\/books\/income\/([^/]+)$/);
   const cancelReasonMatch = path.match(/^\/api\/bookings\/([^/]+)\/cancel-reason$/);
   const advisorMatch = path.match(/^\/api\/admin\/advisors\/([^/]+)\/(status|split|mfa-reset)$/);
   const advisorOneMatch = path.match(/^\/api\/admin\/advisors\/([^/]+)$/);
@@ -1373,6 +1385,14 @@ async function routeApi(request, env, path, method) {
   if (path === '/api/import/guests' && method === 'POST') return handleFileGuests(request, env);
   if (path === '/api/dashboard' && method === 'GET') return handleDashboard(request, env);
   if (path === '/api/month' && method === 'GET') return handleMonth(request, env);
+  // An advisor's own books. Private to them: the handlers refuse a session working inside somebody else's account.
+  if (path === '/api/books' && method === 'GET') return handleGetBooks(request, env);
+  if (path === '/api/books/expenses' && method === 'POST') return handleAddExpense(request, env);
+  if (expenseMatch && method === 'PUT') return handleUpdateExpense(request, env, expenseMatch[1]);
+  if (expenseMatch && method === 'DELETE') return handleDeleteExpense(request, env, expenseMatch[1]);
+  if (path === '/api/books/income' && method === 'POST') return handleAddIncome(request, env);
+  if (incomeMatch && method === 'PUT') return handleUpdateIncome(request, env, incomeMatch[1]);
+  if (incomeMatch && method === 'DELETE') return handleDeleteIncome(request, env, incomeMatch[1]);
   if (path === '/api/goals' && method === 'GET') return handleGetGoals(request, env);
   if (path === '/api/goals' && method === 'PUT') return handleSaveGoals(request, env);
   // Their own records, in one file. Scoped like every screen is: an owner gets

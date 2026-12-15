@@ -384,6 +384,8 @@ const NAV = [
     hub: 'Report', icon: I.chart, items: [
       { href: '/app/reports', label: 'Production' },
       { href: '/app/goals', label: 'Targets' },
+      // Their own income and expenses. Private: not even an owner can open it.
+      { href: '/app/books', label: 'Income and expenses' },
       // The agency's own targets: an owner sees the line and sets them, nobody else is offered it.
       { href: '/app/corporate-targets', label: 'Corporate targets', agencyOwner: true },
     ],
