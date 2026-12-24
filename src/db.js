@@ -623,6 +623,8 @@ export function parseBookingFilters(params, statuses) {
   const pay = get('pay');
   return {
     status: statuses.includes(status) ? status : undefined,
+    // "open" is the list's own default: everything that has not been cancelled.
+    hideCancelled: status === 'open' || undefined,
     search: get('q').slice(0, 80) || undefined,
     supplier: get('supplier').slice(0, 120) || undefined,
     from: day('from'),
@@ -646,6 +648,7 @@ export function bookingFilterSql(f = {}) {
   const where = [];
   const binds = [];
   if (f.status) { where.push('b.status = ?'); binds.push(f.status); }
+  if (f.hideCancelled) where.push("b.status != 'cancelled'");
   if (f.search) {
     where.push('(b.client_name LIKE ? OR b.supplier LIKE ? OR b.product_name LIKE ? OR b.confirmation_number LIKE ?)');
     const like = `%${f.search}%`;
@@ -1981,7 +1984,8 @@ export async function calendarMonth(env, scope, { from, to }) {
       `SELECT p.id, p.due_date AS on_date, p.payment_class, p.kind, p.amount_cents,
               b.client_name, b.supplier
          FROM booking_payments p JOIN bookings b ON b.id = p.booking_id
-        WHERE ${p.sql} AND p.paid_date IS NULL AND p.due_date BETWEEN ? AND ?`
+        WHERE ${p.sql} AND p.paid_date IS NULL AND p.due_date BETWEEN ? AND ?
+          AND b.status != 'cancelled'`
     ).bind(...p.binds, from, to).all().catch(() => ({ results: [] })),
 
     env.DB.prepare(
@@ -2757,6 +2761,8 @@ export async function listPayments(env, scope,
   const where = [scoped.sql];
   const binds = [...scoped.binds];
   if (bookingId) { where.push('p.booking_id = ?'); binds.push(bookingId); }
+  // A cancelled trip keeps what was posted against it and owes nothing more. Its own page still shows every row.
+  else where.push("(p.paid_date IS NOT NULL OR b.status != 'cancelled')");
   if (state === 'outstanding') where.push('p.paid_date IS NULL');
   if (state === 'paid') where.push('p.paid_date IS NOT NULL');
   if (paymentClass) { where.push('p.payment_class = ?'); binds.push(paymentClass); }
@@ -2891,7 +2897,11 @@ export async function paymentStats(env, scope, { today, soonThrough, softThrough
        SUM(CASE WHEN paid_date IS NULL AND payment_class = 'hard'
                      AND due_date IS NOT NULL AND due_date >= ? AND due_date <= ?
                 THEN 1 ELSE 0 END) AS hard_count
-     FROM booking_payments WHERE ${scoped.sql}`
+     FROM booking_payments
+    WHERE ${scoped.sql}
+      AND (paid_date IS NOT NULL OR NOT EXISTS (SELECT 1 FROM bookings x
+            WHERE x.id = booking_payments.booking_id AND x.user_id = booking_payments.user_id
+              AND x.status = 'cancelled'))`
   ).bind(today, today, today, softEnd, today, softEnd,
          today, soonThrough, today, soonThrough, ...scoped.binds).first();
 
