@@ -1765,3 +1765,18 @@ body.view-mode :is(#detail-fields, #travellers, #pricing, #commission) :is(input
 .ms-done { margin-top: 1rem; }
 .ms-done summary { cursor: pointer; color: var(--ink-500); font-size: .86rem; }
 @media (max-width: 620px) { .ms-rows li { flex-direction: column; gap: .15rem; } .ms-rows .ms-when { align-items: flex-start; text-align: left; flex-direction: row; gap: .5rem; } }
+
+/*
+  A column heading that sorts. Styled as the heading it already was rather than as a
+  button, so the top of a table does not read as a toolbar.
+*/
+.th-sort {
+  display: inline-flex; align-items: center; gap: .3rem;
+  background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit;
+  cursor: pointer;
+}
+.th-sort:hover { color: var(--teal-600); }
+.th-sort:focus-visible { outline: 2px solid var(--teal-400); outline-offset: 2px; border-radius: 2px; }
+.th-sort .caret { font-size: .6em; color: var(--teal-500); }
+th.num .th-sort { justify-content: flex-end; }
