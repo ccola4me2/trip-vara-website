@@ -694,22 +694,6 @@ async function main() {
   check(preview.data?.people?.[0]?.near === true && preview.data?.people?.[0]?.clientName === `Lou Merge${stamp}`,
     'and the upload screen is told to ask', JSON.stringify(preview.data?.people));
 
-  // A confirmation's middle initial finds the person already there, rather than making a second one.
-  const midInitial = await call(advisor, 'POST', '/api/bookings', {
-    clientName: `LOU Q. MERGE${stamp}`, supplier: `Merge Line ${stamp}`, departDate: isoDay(260), gross: '1000', commission: '100', status: 'booked',
-  });
-  if (midInitial.data?.booking?.id) cleanup('the middle initial reservation', () => dropBooking(midInitial.data.booking.id));
-  check(midInitial.data?.booking?.client_id === spare.data?.client?.id && midInitial.data?.booking?.client_name === `Lou Merge${stamp}`,
-    'a middle initial on a new reservation finds the client already on the books',
-    JSON.stringify({ name: midInitial.data?.booking?.client_name, id: midInitial.data?.booking?.client_id }));
-  const asked = await call(advisor, 'GET', `/api/clients/same?name=${encodeURIComponent(`Lou Q Merge${stamp}`)}`);
-  const junior = await call(advisor, 'GET', `/api/clients/same?name=${encodeURIComponent(`Lou Merge${stamp} Jr`)}`);
-  check(asked.data?.client?.id === spare.data?.client?.id && junior.status === 200 && junior.data?.client === null,
-    'and a Jr is somebody else', JSON.stringify({ asked: asked.data, junior: junior.data }));
-  const preview = await call(advisor, 'POST', '/api/import/guests', { preview: true, guests: [{ name: `Lou Q Merge${stamp}` }] });
-  check(preview.data?.people?.[0]?.near === true && preview.data?.people?.[0]?.clientName === `Lou Merge${stamp}`,
-    'and the upload screen is told to ask', JSON.stringify(preview.data?.people));
-
   // The vendor cards on Reports: the agency's for an owner, their own for an advisor, whatever the address asks for.
   const vendorTotal = (r) => Object.values((r.data?.vendors?.rows || []).find((v) => v.vendor === sharedLine)?.years || {})
     .reduce((n, y) => n + (y.allCents || 0), 0);
