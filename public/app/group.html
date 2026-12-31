@@ -2004,7 +2004,7 @@ function renderBookings(rows) {
   const card = document.getElementById('bookings-card');
   const host = document.getElementById('bookings');
   card.hidden = false;
-  document.getElementById('add-res').hidden = !canEdit || !groupId;
+  document.getElementById('add-res').hidden = !canEdit || !groupId || group?.user_id !== ME;
 
   if (!rows.length) {
     host.innerHTML = `<div class="empty"><h3>${u('No cabins sold yet')}</h3>
@@ -2039,7 +2039,8 @@ async function load() {
     const d = await api(`/api/groups/${encodeURIComponent(groupId)}`);
     group = d.group;
     wordFor(group.group_type);
-    canEdit = group.user_id === ME;
+    // An owner may change an advisor's group, as they may an advisor's reservation. It stays the advisor's.
+    canEdit = group.user_id === ME || IS_OWNER;
     fill(group);
     // On a group that exists the proposal card fills in the rates and nothing else.
     if (canEdit) {
@@ -2068,7 +2069,11 @@ async function load() {
     // details form above should be editable before that finishes.
     loadRoster();
     renderBookings(d.bookings);
-    deleteBtn.hidden = !canEdit;
+    deleteBtn.hidden = group.user_id !== ME;
+    if (canEdit && group.user_id !== ME && !document.getElementById('whose')) {
+      document.getElementById('actions').insertAdjacentHTML('beforeend',
+        `<span class="badge badge-navy" id="whose">${esc(group.advisor_name || 'Another advisor')}'s group</span>`);
+    }
     document.getElementById('repeat-btn').hidden = !canEdit;
     document.getElementById('repeat-note').hidden = !(canEdit
       && new URL(location.href).searchParams.get('repeated') === '1');
