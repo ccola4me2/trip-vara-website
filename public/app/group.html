@@ -2024,7 +2024,7 @@ async function load() {
   try {
     const d = await api(`/api/groups/${encodeURIComponent(groupId)}`);
     group = d.group;
-    unitsFor(group.group_type);
+    unitsFor(group.group_type, document.querySelectorAll('[data-units]'));
     canEdit = group.user_id === ME;
     fill(group);
     // On a group that exists the proposal card fills in the rates and nothing else.
@@ -2241,7 +2241,7 @@ async function save(values, toTop = true) {
 
   form.elements.groupType.addEventListener('change', () => picker.refresh());
   form.elements.groupType.addEventListener('change', (e) => {
-    unitsFor(e.target.value);
+    unitsFor(e.target.value, document.querySelectorAll('[data-units]'));
     if (!groupId) document.getElementById('sub').textContent = u('A vendor is holding cabins for you. This is where you track them.');
   });
 })();
