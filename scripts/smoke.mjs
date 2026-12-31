@@ -8022,6 +8022,24 @@ async function main() {
   }
 
   // ------------------------------------------------ a group's short name --
+  step('A resort group talks about rooms');
+  {
+    const slug = `resort-${stamp}`;
+    const made = await call(advisor, 'POST', '/api/groups', {
+      name: `Beach Week ${stamp}`, vendor: 'Test Resort', destination: 'Punta Cana', departDate: isoDay(150), returnDate: isoDay(154),
+      cabinsHeld: 5, groupType: 'lodging', registrationOpen: true, pageSlug: slug, depositPerGuest: '100', departurePort: 'TPA',
+      rates: [{ roomType: 'Ocean View', occupancy: 'Double', cabins: 5, guests: 2, perGuestCents: 50000, taxesCents: 5000 }],
+    });
+    const gid = made.data?.group?.id;
+    if (gid) cleanup('the resort group', () => call(advisor, 'DELETE', `/api/groups/${gid}`));
+    check(made.status === 201, 'a resort group can be made', `status ${made.status} ${made.data?.error || ''}`);
+    const trip = await call(null, 'GET', `/gs/${slug}`);
+    check(trip.status === 200 && trip.raw.includes('Rooms and rates') && trip.raw.includes('Reserve your room') && !trip.raw.includes('Sailing'),
+      'its page talks about rooms, with nothing about sailing', `status ${trip.status}`);
+    const reg = await call(null, 'GET', `/gs/${slug}/register`);
+    check(reg.status === 200 && reg.raw.includes('Which room'), 'its sign up asks which room', `status ${reg.status}`);
+  }
+
   step('A group page by its short name');
   {
     const slugA = `sm-${stamp}`;
