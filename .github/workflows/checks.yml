@@ -281,6 +281,9 @@ jobs:
           # no test could tell, because no test had ever seen the keys set.
           echo "TURNSTILE_SITE_KEY=1x00000000000000000000AA" >> .dev.vars
           echo "TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA" >> .dev.vars
+          # Two-step sign-in became required on 2027-01-01, and with PII_KEY set above it applies here too, so the
+          # test accounts could not sign in. Only this throwaway server is held back; the live portal is not.
+          echo "MFA_REQUIRED_FROM=2099-01-01" >> .dev.vars
           # --test-scheduled exposes /__scheduled, so the smoke suite can run
           # the cron rather than leaving the whole scheduled handler as the one
           # part of this Worker nothing ever executes.
